@@ -1,0 +1,10 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+.idea/
+*.iml
+android/local.properties
+*.jks
+*.keystore
+.env
+/lib/l10n/app_strings*.dart

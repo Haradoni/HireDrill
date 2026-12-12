@@ -23,9 +23,9 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter gen-l10n
       - run: dart format --output=none --set-exit-if-changed lib/app lib/data lib/features lib/main.dart test packages/hiredrill_engine/lib packages/hiredrill_engine/test
-      - run: flutter analyze
       - run: dart pub get --enforce-lockfile
         working-directory: packages/hiredrill_engine
+      - run: flutter analyze
       - run: dart analyze
         working-directory: packages/hiredrill_engine
       - run: dart test

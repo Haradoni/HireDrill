@@ -17,6 +17,12 @@ keyPassword=YOUR_KEY_PASSWORD
 
 On Windows, use forward slashes in the path. Keep the key and passwords out of Git. Build with `flutter build appbundle --release`, then verify the signed bundle and test it on a physical device before uploading. The [512 px listing icon](../assets/branding/play-store-icon.png) is in the repo.
 
+## GitHub Releases APK
+
+Build one APK for all supported Android architectures with `flutter build apk --release`. Verify the APK with `apksigner verify --verbose --print-certs`. Upload it to GitHub Releases with the exact asset name `HireDrill-Android.apk`. The README button resolves to that asset on the latest published release.
+
+Keep a secure backup of the signing keystore and its passwords. Sign future direct-download updates with the same key so Android can install them over the existing app.
+
 ## Cloud and web
 
 The app can ship with guest practice. To ship Google sign-in and sync, complete the [Supabase setup](../README.md#optional-google-sync) and verify both platforms with the same test account, including interrupted connectivity and duplicate prevention.

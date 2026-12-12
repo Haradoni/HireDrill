@@ -1,5 +1,10 @@
 <div align="center">
   <img src="assets/branding/readme-banner.png" alt="HireDrill — Offline practice for recruitment tests" width="100%" />
+  <p>
+    <a href="https://github.com/Haradoni/HireDrill/releases/latest/download/HireDrill-Android.apk"><img src="https://img.shields.io/badge/Unduh_HireDrill_untuk_Android-1865D8?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh HireDrill untuk Android" /></a>
+  </p>
+  <p>Buka file APK di HP Android dan ikuti petunjuk pemasangan.<br />
+  <a href="https://github.com/Haradoni/HireDrill/releases">Lihat versi dan catatan rilis</a></p>
 </div>
 
 # HireDrill

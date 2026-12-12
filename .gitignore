@@ -8,3 +8,26 @@ android/local.properties
 *.keystore
 .env
 /lib/l10n/app_strings*.dart
+/web/sqlite3.wasm
+/web/sqflite_sw.js
+/android/key.properties
+/.env.*
+!/.env.example
+
+# Local agent skills and their installation lockfile.
+/.agents/
+/skills-lock.json
+
+# Local databases and credential exports.
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.p12
+*.pfx
+*.pem
+client_secret*.json
+service-account*.json

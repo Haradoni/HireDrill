@@ -13,7 +13,7 @@ const hireDrillPageDecoration = BoxDecoration(
 class HireDrillGlass extends StatelessWidget {
   const HireDrillGlass({
     required this.child,
-    this.radius = 24,
+    this.radius = SurfaceTokens.panelRadius,
     this.floating = false,
   });
   final Widget child;
@@ -23,48 +23,48 @@ class HireDrillGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners = BorderRadius.circular(radius);
-    return ClipRRect(
-      borderRadius: corners,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: floating ? 26 : 16,
-          sigmaY: floating ? 26 : 16,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: corners,
-            border: Border.all(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: .11),
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final solid = MediaQuery.highContrastOf(context);
+    final base = dark ? const Color(0xff191d25) : Colors.white;
+    final panel = Material(type: MaterialType.transparency, child: child);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: corners,
+        boxShadow: floating ? SurfaceTokens.raised : null,
+      ),
+      child: ClipRRect(
+        borderRadius: corners,
+        child: BackdropFilter(
+          enabled: floating && !solid,
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: corners,
+              color: base.withValues(alpha: floating && !solid ? .84 : 1),
+              border: Border.all(
+                color: theme.colorScheme.onSurface.withValues(
+                  alpha: solid
+                      ? .55
+                      : dark
+                      ? .105
+                      : .085,
+                ),
+              ),
             ),
-            color: floating
-                ? Theme.of(context).colorScheme.surface.withValues(alpha: .65)
-                : null,
-            gradient: floating
-                ? const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0x38ffffff),
-                      Color(0x12609aff),
-                      Color(0x22ffffff),
-                    ],
-                  )
-                : LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      for (final alpha in [.075, .035])
-                        Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: alpha),
-                    ],
-                  ),
+            child: panel,
           ),
-          child: Material(type: MaterialType.transparency, child: child),
         ),
       ),
     );
   }
+}
+
+abstract final class SurfaceTokens {
+  static const raised = [
+    BoxShadow(color: Color(0x20040813), offset: Offset(0, 10), blurRadius: 28),
+    BoxShadow(color: Color(0x14040813), offset: Offset(0, 2), blurRadius: 5),
+  ];
+  static const actionRadius = 18.0;
+  static const panelRadius = 24.0;
 }

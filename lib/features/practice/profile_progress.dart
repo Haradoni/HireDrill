@@ -115,15 +115,7 @@ class _ProfileLevelCard extends StatelessWidget {
             ],
           ),
           ExcludeSemantics(
-            child: _ProgressMotion(
-              duration: const Duration(milliseconds: 650),
-              builder: (context, t) => LinearProgressIndicator(
-                value: t * fraction,
-                minHeight: 8,
-                color: gold,
-                backgroundColor: gold.withValues(alpha: .15),
-              ),
-            ),
+            child: MomentumBar(value: fraction, color: gold),
           ),
           Text(label, style: _body(context, 13, color: gold)),
         ],
@@ -226,26 +218,20 @@ class _WeeklyProgressCard extends StatelessWidget {
                       children: [
                         SizedBox(
                           height: 108,
-                          child: RepaintBoundary(
-                            child: _ProgressMotion(
-                              duration: const Duration(milliseconds: 850),
-                              builder: (context, t) => CustomPaint(
-                                painter: _WeeklyLines(
-                                  current: current,
-                                  previous: previous,
-                                  ceiling: step * 2,
-                                  primary: colors.primary,
-                                  secondary: previousColor,
-                                  grid: colors.onSurface.withValues(alpha: .14),
-                                  reveal: t,
-                                  labelInset:
-                                      MediaQuery.textScalerOf(
-                                        context,
-                                      ).scale(10) *
-                                      .675,
-                                ),
-                                size: Size.infinite,
+                          child: TrackReveal(
+                            child: CustomPaint(
+                              painter: _WeeklyLines(
+                                current: current,
+                                previous: previous,
+                                ceiling: step * 2,
+                                primary: colors.primary,
+                                secondary: previousColor,
+                                grid: colors.onSurface.withValues(alpha: .14),
+                                labelInset:
+                                    MediaQuery.textScalerOf(context).scale(10) *
+                                    .675,
                               ),
+                              size: Size.infinite,
                             ),
                           ),
                         ),
@@ -283,7 +269,6 @@ class _WeeklyLines extends CustomPainter {
     required this.primary,
     required this.secondary,
     required this.grid,
-    required this.reveal,
     required this.labelInset,
   });
 
@@ -293,7 +278,6 @@ class _WeeklyLines extends CustomPainter {
   final Color primary;
   final Color secondary;
   final Color grid;
-  final double reveal;
   final double labelInset;
 
   @override
@@ -325,8 +309,6 @@ class _WeeklyLines extends CustomPainter {
       return curve;
     }
 
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, 0, size.width * reveal, size.height));
     final dashed = path(previous).computeMetrics().first;
     line
       ..color = secondary
@@ -348,7 +330,6 @@ class _WeeklyLines extends CustomPainter {
         Paint()..color = primary,
       );
     }
-    canvas.restore();
   }
 
   @override
@@ -359,7 +340,6 @@ class _WeeklyLines extends CustomPainter {
       old.primary != primary ||
       old.secondary != secondary ||
       old.grid != grid ||
-      old.reveal != reveal ||
       old.labelInset != labelInset;
 }
 
@@ -380,7 +360,7 @@ class _XpReward extends StatelessWidget {
             SizedBox.square(
               dimension: 56,
               child: _ProgressMotion(
-                duration: const Duration(milliseconds: 740),
+                duration: Motion.milestone,
                 builder: (context, t) => Stack(
                   alignment: Alignment.center,
                   children: [
@@ -450,7 +430,7 @@ class _ProgressMotion extends StatelessWidget {
       : TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
           duration: duration,
-          curve: Curves.easeOutQuart,
+          curve: Motion.out,
           builder: (context, value, _) => builder(context, value),
         );
 }

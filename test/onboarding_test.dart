@@ -1,4 +1,7 @@
-import 'package:material_ui/material_ui.dart' show Theme, TextField;
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:material_ui/material_ui.dart'
+    show OutlinedButton, Theme, TextField;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,6 +42,30 @@ void main() {
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('survey choices keep their bounds on mouse hover', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      HireDrillApp(store: MemoryPracticeStore(), onboarding: _Preferences()),
+    );
+    await tester.pumpAndSettle();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await press(tester, 'Lanjut');
+    for (final label in ['BUMN', 'Deret angka', '20 menit']) {
+      final choice = find.widgetWithText(OutlinedButton, label);
+      await tester.ensureVisible(choice);
+      await tester.pumpAndSettle();
+      final before = tester.getRect(choice);
+      await mouse.moveTo(before.center);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(choice), before, reason: label);
+      await press(tester, label);
+      await press(tester, 'Lanjut');
+    }
+  });
 
   testWidgets('survey saves multiple topics and starts at the catalog once', (
     tester,

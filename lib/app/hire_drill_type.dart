@@ -12,7 +12,7 @@ abstract final class HireDrillType {
     height: height,
     color: color,
     fontWeight: fontWeight,
-  );
+  ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
   static TextStyle heading({
     required double fontSize,
@@ -23,8 +23,8 @@ abstract final class HireDrillType {
     height: height,
     color: color,
     fontWeight: FontWeight.w800,
-    letterSpacing: -.5,
-  );
+    letterSpacing: -fontSize * .028,
+  ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
   static TextStyle get button =>
       body(fontSize: 16, fontWeight: FontWeight.w700);

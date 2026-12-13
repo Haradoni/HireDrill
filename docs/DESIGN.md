@@ -15,3 +15,13 @@ Practice uses a dark glass theme. The floating navigation is limited to practice
 Users can choose dark or light surfaces and a subject-specific accent identifies each path. All 25 levels can be attempted. Passing a higher level advances the resume point to the following level, capped at 25. A failed attempt never lowers it. Home reminders use local time. A web calendar export creates a separate daily event managed by the calendar after import.
 
 The last onboarding step accepts a local nickname. Builds configured for Supabase also offer Google sign-in and a guest path. Preferences are saved before leaving the app for OAuth.
+
+## Interaction design
+
+Use the shared motion presets in `lib/app/hire_drill_motion.dart`. Tactile wraps existing controls so that they keep their keyboard, semantics and activation behavior. Presses compress to 97% and spring back. Rise offsets content by 10 logical pixels, with 40 ms between successive groups. MomentumBar slides a fill inside a fixed track. Respect the system's reduced motion setting and keep scoring and timer updates independent of animation completion.
+
+Use solid panels for scrolling content. Reserve backdrop blur for the floating navigation and modal overlays, and disable it for high contrast. Keep tabular figures on counters and use the shared heading styles for consistent tracking.
+
+SideBySide retains outgoing steps briefly to support reversals. Only the active step receives focus, semantics and pointer events. Use SlidingPill for equal-width destinations and drillRoute for navigation. Practice details enter from the right and settings rise from below. Subject icons stay in place on the catalog card and in the practice header, with no flight between them. Keep the question in place when revealing feedback, and reserve the level reward for a newly unlocked level.
+
+The interaction patterns adapt [Emil Kowalski’s design engineering guidance](https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng) and the [transitions.dev library](https://github.com/Jakubantalik/transitions.dev/tree/main/skills/transitions-dev) to Flutter. Check rapid reversals with `flutter test test/motion_test.dart`. Widget tests verify behavior. Frame budgets require release or profile measurements on target hardware.

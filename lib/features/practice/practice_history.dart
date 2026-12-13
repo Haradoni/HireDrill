@@ -58,7 +58,7 @@ class _PracticeHistoryState extends State<_PracticeHistory> {
   Future<void> _open(SessionEntry entry) async {
     final interrupted = entry.status == SessionStatus.interrupted;
     await Navigator.of(context).push<void>(
-      _glassRoute(
+      drillRoute(
         builder: (_) => _Practice(
           kind: entry.kind,
           level: entry.level,
@@ -76,7 +76,7 @@ class _PracticeHistoryState extends State<_PracticeHistory> {
   Future<void> _clear(AppStrings strings) async {
     if (_busy) return;
     final synced = PracticeSyncScope.of(context)?.notifier != null;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await glassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(strings.clearHistory),
@@ -86,13 +86,17 @@ class _PracticeHistoryState extends State<_PracticeHistory> {
               : strings.clearHistoryBody,
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(strings.cancel),
+          Tactile(
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(strings.cancel),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(strings.delete),
+          Tactile(
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(strings.delete),
+            ),
           ),
         ],
       ),
@@ -178,15 +182,17 @@ class _PracticeHistoryState extends State<_PracticeHistory> {
                     style: _body(context, 14),
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () async {
-                            await widget.onRecommend(recommendation.kind);
-                            if (mounted) await _load(reset: true);
-                          },
-                    icon: const Icon(Icons.arrow_forward_rounded),
-                    label: const Text('Latih lagi'),
+                  Tactile(
+                    OutlinedButton.icon(
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              await widget.onRecommend(recommendation.kind);
+                              if (mounted) await _load(reset: true);
+                            },
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      label: const Text('Latih lagi'),
+                    ),
                   ),
                 ],
               ),
@@ -237,16 +243,22 @@ class _PracticeHistoryState extends State<_PracticeHistory> {
           if (_busy) const LinearProgressIndicator(),
           if (_failed) ...[
             Text(strings.storageError),
-            TextButton(
-              onPressed: () => _load(reset: true),
-              child: Text(strings.retry),
+            Tactile(
+              TextButton(
+                onPressed: () => _load(reset: true),
+                child: Text(strings.retry),
+              ),
             ),
           ] else if (_more && !_busy)
-            TextButton(onPressed: _load, child: Text(strings.loadMore)),
+            Tactile(
+              TextButton(onPressed: _load, child: Text(strings.loadMore)),
+            ),
           const SizedBox(height: 24),
-          OutlinedButton(
-            onPressed: _busy ? null : () => _clear(strings),
-            child: Text(strings.clearHistory),
+          Tactile(
+            OutlinedButton(
+              onPressed: _busy ? null : () => _clear(strings),
+              child: Text(strings.clearHistory),
+            ),
           ),
         ],
       ),

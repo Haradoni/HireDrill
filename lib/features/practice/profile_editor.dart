@@ -1,45 +1,5 @@
 part of 'practice_catalog.dart';
 
-Route<T> _glassRoute<T>({required WidgetBuilder builder}) =>
-    PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 310),
-      reverseTransitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (context, _, _) => builder(context),
-      transitionsBuilder: (context, animation, _, child) {
-        if (MediaQuery.disableAnimationsOf(context)) return child;
-        final t = animation.drive(CurveTween(curve: Curves.easeOutCubic));
-        return FadeTransition(
-          opacity: t,
-          child: SlideTransition(
-            position: Tween(
-              begin: const Offset(.08, 0),
-              end: Offset.zero,
-            ).animate(t),
-            child: child,
-          ),
-        );
-      },
-    );
-
-class _Reveal extends StatelessWidget {
-  const _Reveal({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 270),
-      curve: Curves.easeOutCubic,
-      child: child,
-      builder: (_, t, content) => Transform.translate(
-        offset: Offset(0, 12 * (1 - t)),
-        child: Transform.scale(scale: .98 + .02 * t, child: content),
-      ),
-    );
-  }
-}
-
 class _Panel extends StatelessWidget {
   const _Panel({required this.child});
   final Widget child;
@@ -135,21 +95,57 @@ class _EditorState extends State<_Editor> {
             children: [
               if (!widget.profile) ...[
                 _Heading(s.appearance, compact: true),
-                SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(
-                      value: false,
-                      label: Text(s.darkMode),
-                      icon: const Icon(Icons.dark_mode_outlined),
+                HireDrillGlass(
+                  radius: 999,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: SlidingPill(index: light ? 1 : 0, count: 2),
+                        ),
+                        Row(
+                          children: [
+                            for (final (value, label, icon) in [
+                              (false, s.darkMode, Icons.dark_mode_outlined),
+                              (true, s.lightMode, Icons.light_mode_outlined),
+                            ])
+                              Expanded(
+                                child: Semantics(
+                                  selected: light == value,
+                                  child: Tactile(
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: light == value
+                                            ? Theme.of(
+                                                context,
+                                              ).colorScheme.primary
+                                            : Theme.of(
+                                                context,
+                                              ).colorScheme.onSurfaceVariant,
+                                        shape: const StadiumBorder(),
+                                      ),
+                                      onPressed: () =>
+                                          setState(() => light = value),
+                                      child: Wrap(
+                                        alignment: WrapAlignment.center,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: 8,
+                                        children: [
+                                          Icon(icon, size: 19),
+                                          Text(label),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
-                    ButtonSegment(
-                      value: true,
-                      label: Text(s.lightMode),
-                      icon: const Icon(Icons.light_mode_outlined),
-                    ),
-                  ],
-                  selected: {light},
-                  onSelectionChanged: (v) => setState(() => light = v.single),
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -172,15 +168,18 @@ class _EditorState extends State<_Editor> {
                   runSpacing: 6,
                   children: [
                     for (final g in RecruitmentGoal.values)
-                      ChoiceChip(
-                        label: Text(switch (g) {
-                          RecruitmentGoal.privateSector => s.onboardPrivate,
-                          RecruitmentGoal.bumn => s.onboardBumn,
-                          RecruitmentGoal.cpns => s.onboardCpns,
-                          RecruitmentGoal.general => s.onboardGeneral,
-                        }),
-                        selected: goal == g,
-                        onSelected: (v) => setState(() => goal = v ? g : null),
+                      Tactile(
+                        ChoiceChip(
+                          label: Text(switch (g) {
+                            RecruitmentGoal.privateSector => s.onboardPrivate,
+                            RecruitmentGoal.bumn => s.onboardBumn,
+                            RecruitmentGoal.cpns => s.onboardCpns,
+                            RecruitmentGoal.general => s.onboardGeneral,
+                          }),
+                          selected: goal == g,
+                          onSelected: (v) =>
+                              setState(() => goal = v ? g : null),
+                        ),
                       ),
                   ],
                 ),
@@ -191,16 +190,18 @@ class _EditorState extends State<_Editor> {
                   runSpacing: 6,
                   children: [
                     for (final k in PracticeKind.values)
-                      FilterChip(
-                        label: Text(practiceTitle(s, k)),
-                        selected: topics.contains(k),
-                        onSelected: (v) => setState(() {
-                          if (v) {
-                            topics.add(k);
-                          } else {
-                            topics.remove(k);
-                          }
-                        }),
+                      Tactile(
+                        FilterChip(
+                          label: Text(practiceTitle(s, k)),
+                          selected: topics.contains(k),
+                          onSelected: (v) => setState(() {
+                            if (v) {
+                              topics.add(k);
+                            } else {
+                              topics.remove(k);
+                            }
+                          }),
+                        ),
                       ),
                   ],
                 ),
@@ -210,11 +211,13 @@ class _EditorState extends State<_Editor> {
                   spacing: 8,
                   children: [
                     for (final m in [10, 20, 30])
-                      ChoiceChip(
-                        label: Text(s.onboardDuration(m)),
-                        selected: minutes == m,
-                        onSelected: (v) =>
-                            setState(() => minutes = v ? m : null),
+                      Tactile(
+                        ChoiceChip(
+                          label: Text(s.onboardDuration(m)),
+                          selected: minutes == m,
+                          onSelected: (v) =>
+                              setState(() => minutes = v ? m : null),
+                        ),
                       ),
                   ],
                 ),
@@ -233,6 +236,7 @@ class _EditorState extends State<_Editor> {
                   child: Column(
                     children: [
                       ExpansionTile(
+                        expansionAnimationStyle: Motion.disclosure(context),
                         leading: const Icon(Icons.person_outline),
                         title: Text(s.accountPrefs),
                         children: [
@@ -243,7 +247,7 @@ class _EditorState extends State<_Editor> {
                             onTap: () async {
                               final edited = await Navigator.of(context)
                                   .push<OnboardingPreferences>(
-                                    _glassRoute(
+                                    drillRoute(
                                       builder: (_) => _Editor(
                                         profile: true,
                                         store: null,
@@ -270,6 +274,7 @@ class _EditorState extends State<_Editor> {
                         ],
                       ),
                       ExpansionTile(
+                        expansionAnimationStyle: Motion.disclosure(context),
                         leading: const Icon(Icons.notifications_outlined),
                         title: Text(s.reminders),
                         children: [
@@ -313,10 +318,12 @@ class _EditorState extends State<_Editor> {
                   child: Column(
                     children: [
                       ExpansionTile(
+                        expansionAnimationStyle: Motion.disclosure(context),
                         title: Text(s.help),
                         children: [ListTile(title: Text(s.unlockRule))],
                       ),
                       ExpansionTile(
+                        expansionAnimationStyle: Motion.disclosure(context),
                         title: Text(s.privacy),
                         children: [
                           ListTile(
@@ -331,25 +338,29 @@ class _EditorState extends State<_Editor> {
                     ],
                   ),
                 ),
-                TextButton(
-                  onPressed: () => setState(() {
-                    light = false;
-                    compact = false;
-                    streak = true;
-                    haptics = true;
-                    reminder = false;
-                    smart = true;
-                    minute = 1020;
-                  }),
-                  child: Text(s.resetPrefs),
+                Tactile(
+                  TextButton(
+                    onPressed: () => setState(() {
+                      light = false;
+                      compact = false;
+                      streak = true;
+                      haptics = true;
+                      reminder = false;
+                      smart = true;
+                      minute = 1020;
+                    }),
+                    child: Text(s.resetPrefs),
+                  ),
                 ),
               ],
               const SizedBox(height: 24),
               if (failed)
                 Semantics(liveRegion: true, child: Text(s.storageError)),
-              FilledButton(
-                onPressed: saving || name.text.trim().isEmpty ? null : save,
-                child: Text(saving ? s.onboardSaving : s.saveChanges),
+              Tactile(
+                FilledButton(
+                  onPressed: saving || name.text.trim().isEmpty ? null : save,
+                  child: Text(saving ? s.onboardSaving : s.saveChanges),
+                ),
               ),
             ],
           ),

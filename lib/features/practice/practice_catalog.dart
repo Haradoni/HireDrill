@@ -1,3 +1,4 @@
+import '../../app/hire_drill_motion.dart';
 import 'calendar_stub.dart' if (dart.library.js_interop) 'calendar_web.dart';
 import '../../app/hire_drill_surfaces.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -90,7 +91,7 @@ class _PracticeCatalogState extends State<PracticeCatalog> {
     if (!mounted) return;
     _unlocked = latest;
     await Navigator.of(context).push<void>(
-      _glassRoute(
+      drillRoute(
         builder: (_) => _Practice(
           kind: kind,
           store: widget.store,
@@ -124,9 +125,11 @@ class _PracticeCatalogState extends State<PracticeCatalog> {
             body: _Page(
               children: [
                 Text(strings.storageError),
-                FilledButton(
-                  onPressed: () => setState(() => _loading = _load()),
-                  child: Text(strings.retry),
+                Tactile(
+                  FilledButton(
+                    onPressed: () => setState(() => _loading = _load()),
+                    child: Text(strings.retry),
+                  ),
                 ),
               ],
             ),
@@ -379,19 +382,23 @@ class _PracticeState extends State<_Practice> {
   Future<void> _confirmExit(AppStrings strings) async {
     if (_confirming || _saving) return;
     _confirming = true;
-    final leave = await showDialog<bool>(
+    final leave = await glassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(strings.leaveTitle),
         content: Text(strings.leaveBody),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(strings.stay),
+          Tactile(
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(strings.stay),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(strings.leave),
+          Tactile(
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(strings.leave),
+            ),
           ),
         ],
       ),
@@ -443,7 +450,7 @@ class _PracticeState extends State<_Practice> {
       _ when _retry != null => _Page(
         children: [
           Text(strings.storageError),
-          FilledButton(onPressed: _retry, child: Text(strings.retry)),
+          Tactile(FilledButton(onPressed: _retry, child: Text(strings.retry))),
         ],
       ),
       null => _instructions(strings),
@@ -468,7 +475,14 @@ class _PracticeState extends State<_Practice> {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: Text(practiceTitle(strings, widget.kind)),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              _SubjectIcon(widget.kind, small: true),
+              Flexible(child: Text(practiceTitle(strings, widget.kind))),
+            ],
+          ),
         ),
         body: content,
       ),
@@ -523,6 +537,7 @@ class _PracticeState extends State<_Practice> {
         ),
         const SizedBox(height: 14),
         ExpansionTile(
+          expansionAnimationStyle: Motion.disclosure(context),
           shape: const RoundedRectangleBorder(),
           collapsedShape: const RoundedRectangleBorder(),
           tilePadding: EdgeInsets.zero,
@@ -586,8 +601,8 @@ class _PracticeState extends State<_Practice> {
                               _draggingDifficulty ||
                                   MediaQuery.disableAnimationsOf(context)
                               ? Duration.zero
-                              : const Duration(milliseconds: 180),
-                          curve: Curves.easeOutCubic,
+                              : Motion.feedback,
+                          curve: Motion.out,
                           builder: (_, intensity, _) =>
                               _DifficultyPortrait(intensity: intensity),
                         ),
@@ -635,21 +650,25 @@ class _PracticeState extends State<_Practice> {
         if (_failed)
           Semantics(liveRegion: true, child: Text(strings.generationError)),
         if (!widget.restartTimed && !rapid) ...[
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: colors.onSurface,
-              foregroundColor: colors.surface,
-              minimumSize: const Size.fromHeight(52),
+          Tactile(
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.onSurface,
+                foregroundColor: colors.surface,
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: () => _start(PracticeMode.untimed),
+              child: Text(strings.start),
             ),
-            onPressed: () => _start(PracticeMode.untimed),
-            child: Text(strings.start),
           ),
           const SizedBox(height: 8),
         ],
-        OutlinedButton.icon(
-          onPressed: () => _start(PracticeMode.timed),
-          icon: const Icon(Icons.timer_outlined),
-          label: Text(strings.startTimed),
+        Tactile(
+          OutlinedButton.icon(
+            onPressed: () => _start(PracticeMode.timed),
+            icon: const Icon(Icons.timer_outlined),
+            label: Text(strings.startTimed),
+          ),
         ),
       ],
     );
@@ -704,25 +723,29 @@ class _PracticeState extends State<_Practice> {
               children: [
                 for (final digit in digits)
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: _locked
-                          ? null
-                          : () => _submit(
-                              session,
-                              ordinal,
-                              item.choices.indexWhere(
-                                (choice) => _choice(item, choice) == '$digit',
+                    child: Tactile(
+                      OutlinedButton(
+                        onPressed: _locked
+                            ? null
+                            : () => _submit(
+                                session,
+                                ordinal,
+                                item.choices.indexWhere(
+                                  (choice) => _choice(item, choice) == '$digit',
+                                ),
                               ),
-                            ),
-                      child: Text('$digit'),
+                        child: Text('$digit'),
+                      ),
                     ),
                   ),
               ],
             ),
           ),
-        TextButton(
-          onPressed: () => _submit(session, ordinal, null),
-          child: Text(strings.skip),
+        Tactile(
+          TextButton(
+            onPressed: () => _submit(session, ordinal, null),
+            child: Text(strings.skip),
+          ),
         ),
       ],
     );
@@ -739,7 +762,8 @@ class _PracticeState extends State<_Practice> {
       return _rapidQuestion(strings, session, ordinal);
     }
     return _Page(
-      key: ValueKey((session.seed, ordinal, checking)),
+      key: ValueKey((session.seed, ordinal)),
+      reveal: true,
       children: [
         Text(
           strings.progress(ordinal + 1, session.questions.length),
@@ -764,7 +788,12 @@ class _PracticeState extends State<_Practice> {
           ),
         const SizedBox(height: 8),
         ExcludeSemantics(
-          child: LinearProgressIndicator(
+          child: MomentumBar(
+            initial:
+                (checking || _mode == PracticeMode.timed
+                    ? max(0, session.position - 1)
+                    : session.position) /
+                session.questions.length,
             value: session.position / session.questions.length,
           ),
         ),
@@ -784,19 +813,32 @@ class _PracticeState extends State<_Practice> {
         _itemPrompt(item),
         const SizedBox(height: 24),
         if (checking) ...[
-          _Heading(_status(strings, session, ordinal), focus: _headingFocus),
+          Row(
+            spacing: 12,
+            children: [
+              _AnswerMark(_answerState(session, ordinal), animate: true),
+              Expanded(
+                child: _Heading(
+                  _status(strings, session, ordinal),
+                  focus: _headingFocus,
+                ),
+              ),
+            ],
+          ),
           _Explanation(item),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () {
-              if (_feedback != ordinal) return;
-              setState(() {
-                _feedback = null;
-                _selected = null;
-              });
-              _focusHeading();
-            },
-            child: Text(session.completed ? strings.finish : strings.next),
+          Tactile(
+            FilledButton(
+              onPressed: () {
+                if (_feedback != ordinal) return;
+                setState(() {
+                  _feedback = null;
+                  _selected = null;
+                });
+                _focusHeading();
+              },
+              child: Text(session.completed ? strings.finish : strings.next),
+            ),
           ),
         ] else ...[
           for (var index = 0; index < item.choices.length; index++)
@@ -804,41 +846,77 @@ class _PracticeState extends State<_Practice> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Semantics(
                 selected: _selected == index,
-                child: OutlinedButton(
-                  style: _selected == index
-                      ? OutlinedButton.styleFrom(
-                          backgroundColor: const Color(0x22669aff),
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
-                          side: const BorderSide(color: _lime, width: 1.5),
-                        )
-                      : null,
-                  onPressed: () => setState(() => _selected = index),
-                  child: item is RotationQuestion
-                      ? Row(
-                          children: [
-                            Expanded(
-                              child: Text(strings.figureOption(index + 1)),
+                child: Tactile(
+                  OutlinedButton(
+                    style: _selected == index
+                        ? OutlinedButton.styleFrom(
+                            backgroundColor: const Color(0x22669aff),
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                            side: BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
+                              width: 1.5,
                             ),
-                            const SizedBox(width: 12),
-                            RotationFigure(mask: item.choices[index], size: 68),
-                          ],
-                        )
-                      : Text(_choice(item, item.choices[index])),
+                          )
+                        : null,
+                    onPressed: () => setState(() => _selected = index),
+                    child: item is RotationQuestion
+                        ? Row(
+                            children: [
+                              Expanded(
+                                child: Text(strings.figureOption(index + 1)),
+                              ),
+                              const SizedBox(width: 12),
+                              RotationFigure(
+                                mask: item.choices[index],
+                                size: 68,
+                              ),
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              const SizedBox(width: 24),
+                              Expanded(
+                                child: Text(
+                                  _choice(item, item.choices[index]),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              AnimatedScale(
+                                scale: _selected == index ? 1 : .85,
+                                duration: Motion.time(context, Motion.feedback),
+                                curve: Motion.out,
+                                child: AnimatedOpacity(
+                                  opacity: _selected == index ? 1 : 0,
+                                  duration: Motion.time(context, Motion.quick),
+                                  curve: Motion.out,
+                                  child: const Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),
           const SizedBox(height: 8),
-          FilledButton(
-            onPressed: _selected == null
-                ? null
-                : () => _submit(session, ordinal, _selected),
-            child: Text(strings.check),
+          Tactile(
+            FilledButton(
+              onPressed: _selected == null
+                  ? null
+                  : () => _submit(session, ordinal, _selected),
+              child: Text(strings.check),
+            ),
           ),
-          TextButton(
-            onPressed: () => _submit(session, ordinal, null),
-            child: Text(strings.skip),
+          Tactile(
+            TextButton(
+              onPressed: () => _submit(session, ordinal, null),
+              child: Text(strings.skip),
+            ),
           ),
         ],
       ],
@@ -851,6 +929,8 @@ class _PracticeState extends State<_Practice> {
   ) {
     final score = session.score;
     return _Page(
+      key: ValueKey((session.seed, "results")),
+      reveal: true,
       children: [
         _Panel(
           child: Column(
@@ -863,34 +943,64 @@ class _PracticeState extends State<_Practice> {
               ),
               Text(strings.breakdown(score.incorrect, score.skipped)),
               const SizedBox(height: 16),
-              LinearProgressIndicator(value: score.correct / score.total),
+              MomentumBar(
+                color: _unlocked ? _xpColor(context) : null,
+                value: score.correct / score.total,
+              ),
             ],
           ),
         ),
         if (!_reviewOnly) ...[
           const SizedBox(height: 12),
-          _XpReward(key: ValueKey(session.seed)),
+          Rise(order: 2, child: _XpReward(key: ValueKey(session.seed))),
         ],
         if (_unlocked)
-          Text(
-            strings.nextUnlocked(_level + 1),
-            style: _body(context, 14, color: _xpColor(context), bold: true),
+          Rise(
+            order: 3,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Icon(
+                    Icons.lock_open_rounded,
+                    size: 21,
+                    color: _xpColor(context),
+                  ),
+                  Expanded(
+                    child: Text(
+                      strings.nextUnlocked(_level + 1),
+                      style: _body(
+                        context,
+                        15,
+                        color: _xpColor(context),
+                        bold: true,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         const SizedBox(height: 24),
         if (_expired) Text(strings.timeUp),
         if (!_reviewOnly) ...[
-          FilledButton(
-            onPressed: () => _start(_mode),
-            child: Text(strings.replay),
+          Tactile(
+            FilledButton(
+              onPressed: () => _start(_mode),
+              child: Text(strings.replay),
+            ),
           ),
           const SizedBox(height: 16),
         ],
-        OutlinedButton(
-          onPressed: widget.chooseDifficulty
-              ? _returnToSetup
-              : () => Navigator.pop(context),
-          child: Text(
-            _reviewOnly ? strings.backToHistory : strings.backToLevels,
+        Tactile(
+          OutlinedButton(
+            onPressed: widget.chooseDifficulty
+                ? _returnToSetup
+                : () => Navigator.pop(context),
+            child: Text(
+              _reviewOnly ? strings.backToHistory : strings.backToLevels,
+            ),
           ),
         ),
         const SizedBox(height: 32),
@@ -901,6 +1011,8 @@ class _PracticeState extends State<_Practice> {
             child: HireDrillGlass(
               radius: 18,
               child: ExpansionTile(
+                expansionAnimationStyle: Motion.disclosure(context),
+                leading: _AnswerMark(_answerState(session, ordinal)),
                 title: Text(
                   strings.progress(ordinal + 1, session.questions.length),
                 ),
@@ -932,12 +1044,61 @@ class _PracticeState extends State<_Practice> {
     PracticeSession<PracticeQuestion> session,
     int ordinal,
   ) {
+    return switch (_answerState(session, ordinal)) {
+      null => strings.skipped,
+      true => strings.correct,
+      false => strings.incorrect,
+    };
+  }
+
+  bool? _answerState(PracticeSession<PracticeQuestion> session, int ordinal) {
     final choice = session.responses[ordinal];
     final item = session.questions[ordinal];
-    if (choice == null) return strings.skipped;
-    return item.choices[choice] == item.answer
-        ? strings.correct
-        : strings.incorrect;
+    return choice == null ? null : item.choices[choice] == item.answer;
+  }
+}
+
+class _AnswerMark extends StatelessWidget {
+  const _AnswerMark(this.correct, {this.animate = false});
+  final bool? correct;
+  final bool animate;
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (icon, ink) = switch (correct) {
+      true => (
+        Icons.check_rounded,
+        Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xff63e6ad)
+            : const Color(0xff006441),
+      ),
+      false => (Icons.close_rounded, colors.error),
+      null => (Icons.remove_rounded, colors.onSurfaceVariant),
+    };
+    final mark = DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: ink.withValues(alpha: .14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(7),
+        child: Icon(icon, size: 20, color: ink),
+      ),
+    );
+    if (!animate || MediaQuery.disableAnimationsOf(context)) return mark;
+    return TweenAnimationBuilder<double>(
+      duration: Motion.exit,
+      tween: Tween(begin: 0, end: 1),
+      curve: Motion.out,
+      child: mark,
+      builder: (_, t, child) => Opacity(
+        opacity: t,
+        child: Transform.rotate(
+          angle: correct == true ? -.24 * (1 - t) : 0,
+          child: Transform.scale(scale: .84 + .16 * t, child: child),
+        ),
+      ),
+    );
   }
 }
 
@@ -1004,8 +1165,8 @@ class _CatalogStimulus extends StatelessWidget {
           : TweenAnimationBuilder<double>(
               key: ValueKey(item.fingerprint),
               tween: Tween(begin: 0, end: 1),
-              duration: Duration(milliseconds: rapid ? 130 : 220),
-              curve: Curves.easeOutCubic,
+              duration: rapid ? Motion.quick : Motion.exit,
+              curve: Motion.out,
               child: content,
               builder: (context, t, child) => Transform.translate(
                 offset: Offset(0, (1 - t) * 6),
@@ -1230,13 +1391,14 @@ class _PromptStrip extends StatelessWidget {
 }
 
 class _Page extends StatelessWidget {
-  const _Page({super.key, required this.children});
+  const _Page({super.key, required this.children, this.reveal = false});
+  final bool reveal;
 
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => _Reveal(
-    child: DecoratedBox(
+  Widget build(BuildContext context) {
+    final page = DecoratedBox(
       decoration: hireDrillPageDecoration,
       child: SafeArea(
         child: SingleChildScrollView(
@@ -1252,6 +1414,7 @@ class _Page extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
+    );
+    return reveal ? Rise(child: page) : page;
+  }
 }

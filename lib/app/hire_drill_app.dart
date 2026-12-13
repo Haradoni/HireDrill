@@ -1,3 +1,4 @@
+import 'hire_drill_surfaces.dart';
 import 'hire_drill_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +28,7 @@ class _AppState extends State<HireDrillApp> {
   bool light = false;
   ThemeData _theme(Brightness brightness) {
     const charcoal = Color(0xff090a0c);
-    const ivory = Color(0xfffafafd);
+    const ivory = Color(0xfff4f6fa);
     const lime = Color(0xff85baff);
     final dark = brightness == Brightness.dark;
     final colors = ColorScheme.fromSeed(seedColor: lime, brightness: brightness)
@@ -38,10 +39,10 @@ class _AppState extends State<HireDrillApp> {
           onPrimary: dark ? charcoal : ivory,
           surfaceContainerHighest: dark
               ? const Color(0xff303237)
-              : const Color(0xffe4e1d6),
+              : const Color(0xffdee4ee),
           onSurfaceVariant: dark
-              ? const Color(0xffd2d0c6)
-              : const Color(0xff484840),
+              ? const Color(0xffbac4d4)
+              : const Color(0xff455065),
         );
     final type = ThemeData(
       brightness: brightness,
@@ -49,9 +50,10 @@ class _AppState extends State<HireDrillApp> {
     TextStyle title(double size) =>
         HireDrillType.heading(fontSize: size, color: colors.onSurface);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(SurfaceTokens.actionRadius),
     );
     return ThemeData(
+      splashFactory: NoSplash.splashFactory,
       textTheme: type.copyWith(
         headlineMedium: title(27),
         headlineSmall: title(23),
@@ -85,7 +87,7 @@ class _AppState extends State<HireDrillApp> {
         style: OutlinedButton.styleFrom(
           shape: shape,
           textStyle: HireDrillType.button,
-          backgroundColor: const Color(0x0fffffff),
+          backgroundColor: dark ? const Color(0x0fffffff) : Colors.white,
           side: BorderSide(color: colors.onSurface.withValues(alpha: .19)),
           foregroundColor: colors.onSurface,
           minimumSize: const Size(48, 52),

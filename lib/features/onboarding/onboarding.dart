@@ -1,3 +1,4 @@
+import '../../app/hire_drill_motion.dart';
 import '../../data/practice_sync.dart';
 import '../../app/hire_drill_surfaces.dart';
 import '../../app/hire_drill_type.dart';
@@ -63,11 +64,13 @@ class _OnboardingGateState extends State<OnboardingGate> {
                       children: [
                         Text(strings.storageError),
                         const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: () => setState(
-                            () => _loading = widget.store.readOnboarding(),
+                        Tactile(
+                          FilledButton(
+                            onPressed: () => setState(
+                              () => _loading = widget.store.readOnboarding(),
+                            ),
+                            child: Text(strings.retry),
                           ),
-                          child: Text(strings.retry),
                         ),
                       ],
                     ),
@@ -104,7 +107,6 @@ class _OnboardingState extends State<_Onboarding> {
   RecruitmentGoal? _goal;
   final _topics = <PracticeKind>{};
   int? _minutes;
-  double _direction = 1;
   bool _saving = false;
   bool _saveFailed = false;
 
@@ -120,7 +122,6 @@ class _OnboardingState extends State<_Onboarding> {
     if (_saving || next < 0 || next >= _Step.values.length) return;
     if (_scroll.hasClients) _scroll.jumpTo(0);
     setState(() {
-      _direction = delta.toDouble();
       _step = _Step.values[next];
       _saveFailed = false;
     });
@@ -160,7 +161,7 @@ class _OnboardingState extends State<_Onboarding> {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+
     return PopScope(
       canPop: _step == _Step.intro && !_saving,
       onPopInvokedWithResult: (didPop, _) {
@@ -181,9 +182,12 @@ class _OnboardingState extends State<_Onboarding> {
                     children: [
                       _header(strings),
                       const SizedBox(height: 12),
-                      _progress(strings, colors, reducedMotion),
+                      _progress(strings),
                       const SizedBox(height: 24),
-                      _slide(strings, reducedMotion),
+                      SideBySide(
+                        index: _step.index,
+                        child: _buildSlide(strings),
+                      ),
                       const SizedBox(height: 24),
                       _actions(strings, colors),
                     ],
@@ -208,18 +212,16 @@ class _OnboardingState extends State<_Onboarding> {
       ),
       const SizedBox(width: 10),
       Expanded(child: Text('HireDrill', style: _display(18))),
-      TextButton(
-        onPressed: _saving ? null : _finish,
-        child: Text(strings.onboardSkip),
+      Tactile(
+        TextButton(
+          onPressed: _saving ? null : _finish,
+          child: Text(strings.onboardSkip),
+        ),
       ),
     ],
   );
 
-  Widget _progress(
-    AppStrings strings,
-    ColorScheme colors,
-    bool reducedMotion,
-  ) => Semantics(
+  Widget _progress(AppStrings strings) => Semantics(
     label: strings.onboardProgress(_step.index + 1, _Step.values.length),
     child: ExcludeSemantics(
       child: Row(
@@ -227,59 +229,14 @@ class _OnboardingState extends State<_Onboarding> {
         children: [
           for (final step in _Step.values)
             Expanded(
-              child: AnimatedContainer(
-                duration: reducedMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                height: 3,
-                decoration: BoxDecoration(
-                  color: step.index <= _step.index
-                      ? colors.primary
-                      : colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+              child: MomentumBar(
+                height: 5,
+                value: step.index <= _step.index ? 1 : 0,
+                initial: step.index == 0 ? 1 : 0,
               ),
             ),
         ],
       ),
-    ),
-  );
-
-  Widget _slide(AppStrings strings, bool reducedMotion) => ClipRect(
-    child: AnimatedSwitcher(
-      duration: reducedMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 250),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          for (final child in previous)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(child: ExcludeSemantics(child: child)),
-            ),
-          if (current != null) current,
-        ],
-      ),
-      transitionBuilder: (child, animation) {
-        if (reducedMotion) return child;
-        final incoming = child.key == ValueKey(_step);
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween(
-              begin: Offset(_direction * (incoming ? 0.07 : -0.04), 0),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        );
-      },
-      child: KeyedSubtree(key: ValueKey(_step), child: _buildSlide(strings)),
     ),
   );
 
@@ -302,29 +259,35 @@ class _OnboardingState extends State<_Onboarding> {
             ),
           ),
         if (offerGoogle)
-          OutlinedButton(
-            onPressed: _saving ? null : () => _finish(google: true),
-            child: const Text('Masuk dengan Google'),
+          Tactile(
+            OutlinedButton(
+              onPressed: _saving ? null : () => _finish(google: true),
+              child: const Text('Masuk dengan Google'),
+            ),
           ),
-        FilledButton(
-          onPressed: _saving || !_canAdvance
-              ? null
-              : (last ? _finish : () => _move(1)),
-          child: Text(
-            _saving
-                ? strings.onboardSaving
-                : (last
-                      ? (offerGoogle
-                            ? 'Lanjut tanpa login'
-                            : strings.onboardStart)
-                      : strings.onboardNext),
-            textAlign: TextAlign.center,
+        Tactile(
+          FilledButton(
+            onPressed: _saving || !_canAdvance
+                ? null
+                : (last ? _finish : () => _move(1)),
+            child: Text(
+              _saving
+                  ? strings.onboardSaving
+                  : (last
+                        ? (offerGoogle
+                              ? 'Lanjut tanpa login'
+                              : strings.onboardStart)
+                        : strings.onboardNext),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
         if (_step != _Step.intro)
-          OutlinedButton(
-            onPressed: _saving ? null : () => _move(-1),
-            child: Text(strings.onboardBack, textAlign: TextAlign.center),
+          Tactile(
+            OutlinedButton(
+              onPressed: _saving ? null : () => _move(-1),
+              child: Text(strings.onboardBack, textAlign: TextAlign.center),
+            ),
           ),
       ],
     );
@@ -477,6 +440,7 @@ class _Choice extends StatelessWidget {
           ),
           backgroundColor: selected ? colors.surfaceContainerHighest : null,
           foregroundColor: colors.onSurface,
+          overlayColor: colors.primary,
         ),
         child: Row(
           spacing: 12,

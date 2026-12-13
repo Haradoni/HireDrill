@@ -72,7 +72,8 @@ class _HomeState extends State<_Home> {
   void _select(int index) => setState(() => _tab = index);
   Future<void> _edit(bool profile) async {
     final result = await Navigator.of(context).push<OnboardingPreferences>(
-      _glassRoute(
+      drillRoute(
+        sheet: true,
         builder: (_) => _Editor(
           initial: prefs,
           profile: profile,
@@ -121,8 +122,9 @@ class _HomeState extends State<_Home> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _Reveal(
-                    key: ValueKey(_tab),
+                  SideBySide(
+                    index: _tab,
+                    fill: true,
                     child: _tab == 1
                         ? Padding(
                             padding: EdgeInsets.only(bottom: bottom),
@@ -178,14 +180,16 @@ class _HomeState extends State<_Home> {
                                             order: const NumericFocusOrder(10),
                                             child: HireDrillGlass(
                                               radius: 999,
-                                              child: IconButton(
-                                                tooltip: s.homeSettings,
-                                                onPressed: () => _edit(false),
-                                                icon: Icon(
-                                                  Icons.settings_outlined,
-                                                  color: Theme.of(
-                                                    context,
-                                                  ).colorScheme.onSurface,
+                                              child: Tactile(
+                                                IconButton(
+                                                  tooltip: s.homeSettings,
+                                                  onPressed: () => _edit(false),
+                                                  icon: Icon(
+                                                    Icons.settings_outlined,
+                                                    color: Theme.of(
+                                                      context,
+                                                    ).colorScheme.onSurface,
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -257,6 +261,9 @@ class _HomeState extends State<_Home> {
                                                       .toDouble(),
                                                 ),
                                                 child: _TrainingTile(
+                                                  order: ordered.indexOf(
+                                                    games[i],
+                                                  ),
                                                   kind: games[i],
                                                   compact: prefs.compact,
                                                   horizontal:
@@ -315,10 +322,14 @@ class _HomeState extends State<_Home> {
                                           style: _title(context, 26),
                                         ),
                                         const SizedBox(height: 12),
-                                        FilledButton.icon(
-                                          onPressed: () => _edit(true),
-                                          icon: const Icon(Icons.edit_outlined),
-                                          label: Text(s.editProfile),
+                                        Tactile(
+                                          FilledButton.icon(
+                                            onPressed: () => _edit(true),
+                                            icon: const Icon(
+                                              Icons.edit_outlined,
+                                            ),
+                                            label: Text(s.editProfile),
+                                          ),
                                         ),
                                         const SizedBox(height: 16),
                                         _ProfileProgress(
@@ -450,36 +461,7 @@ class _HomeState extends State<_Home> {
                             child: Stack(
                               children: [
                                 Positioned.fill(
-                                  child: AnimatedAlign(
-                                    duration:
-                                        MediaQuery.disableAnimationsOf(context)
-                                        ? Duration.zero
-                                        : const Duration(milliseconds: 360),
-                                    curve: Curves.easeOutBack,
-                                    alignment: Alignment(_tab - 1.0, 0),
-                                    child: FractionallySizedBox(
-                                      widthFactor: 1 / 3,
-                                      heightFactor: 1,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                          border: Border.all(
-                                            color: const Color(0x26ffffff),
-                                          ),
-                                          gradient: const LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              Color(0x22619aff),
-                                              Color(0x24619aff),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                  child: SlidingPill(index: _tab, count: 3),
                                 ),
                                 Row(
                                   children: [
@@ -501,57 +483,58 @@ class _HomeState extends State<_Home> {
                                           selected: _tab == i,
                                           button: true,
                                           label: label,
-                                          child: InkWell(
-                                            borderRadius: BorderRadius.circular(
-                                              999,
-                                            ),
-                                            onTap: () => _select(i),
-                                            child: ExcludeSemantics(
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      vertical: 6,
-                                                    ),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  spacing: 3,
-                                                  children: [
-                                                    Icon(
-                                                      icon,
-                                                      size: 20,
-                                                      color: _tab == i
-                                                          ? Theme.of(context)
-                                                                .colorScheme
-                                                                .primary
-                                                          : Theme.of(context)
-                                                                .colorScheme
-                                                                .onSurface,
-                                                    ),
-                                                    if (scale <= 20)
-                                                      FittedBox(
-                                                        fit: BoxFit.scaleDown,
-                                                        child: Text(
-                                                          label,
-                                                          style: _body(
-                                                            context,
-                                                            11,
-                                                            color: _tab == i
-                                                                ? Theme.of(
-                                                                        context,
-                                                                      )
-                                                                      .colorScheme
-                                                                      .primary
-                                                                : Theme.of(
-                                                                        context,
-                                                                      )
-                                                                      .colorScheme
-                                                                      .onSurface,
-                                                            bold: true,
+                                          child: Tactile(
+                                            InkWell(
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                              onTap: () => _select(i),
+                                              child: ExcludeSemantics(
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 6,
+                                                      ),
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    spacing: 3,
+                                                    children: [
+                                                      Icon(
+                                                        icon,
+                                                        size: 20,
+                                                        color: _tab == i
+                                                            ? Theme.of(context)
+                                                                  .colorScheme
+                                                                  .primary
+                                                            : Theme.of(context)
+                                                                  .colorScheme
+                                                                  .onSurface,
+                                                      ),
+                                                      if (scale <= 20)
+                                                        FittedBox(
+                                                          fit: BoxFit.scaleDown,
+                                                          child: Text(
+                                                            label,
+                                                            style: _body(
+                                                              context,
+                                                              11,
+                                                              color: _tab == i
+                                                                  ? Theme.of(
+                                                                          context,
+                                                                        )
+                                                                        .colorScheme
+                                                                        .primary
+                                                                  : Theme.of(
+                                                                          context,
+                                                                        )
+                                                                        .colorScheme
+                                                                        .onSurface,
+                                                              bold: true,
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                  ],
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -577,59 +560,82 @@ class _HomeState extends State<_Home> {
   }
 }
 
-class _TrainingTile extends StatefulWidget {
+class _SubjectIcon extends StatelessWidget {
+  const _SubjectIcon(this.kind, {this.small = false});
+  final PracticeKind kind;
+  final bool small;
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: _accent(context, kind).withValues(alpha: .13),
+        borderRadius: BorderRadius.circular(small ? 10 : 13),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(small ? 6 : 9),
+        child: Icon(
+          switch (kind) {
+            PracticeKind.numbers => Icons.tag,
+            PracticeKind.arithmetic => Icons.calculate_outlined,
+            PracticeKind.letters => Icons.text_fields,
+            PracticeKind.rotation => Icons.rotate_right_rounded,
+            PracticeKind.characters => Icons.manage_search_rounded,
+            PracticeKind.rapid => Icons.calculate_outlined,
+            PracticeKind.words => Icons.menu_book_outlined,
+            PracticeKind.missing => Icons.more_horiz,
+            PracticeKind.compare => Icons.compare_arrows,
+            PracticeKind.percent => Icons.percent,
+            PracticeKind.ratio => Icons.balance,
+            PracticeKind.fraction => Icons.pie_chart_outline,
+            PracticeKind.intruder => Icons.filter_alt_outlined,
+            PracticeKind.syllogism => Icons.account_tree_outlined,
+            PracticeKind.deduction => Icons.sort,
+            PracticeKind.shapes => Icons.category_outlined,
+            PracticeKind.analogy => Icons.transform,
+            PracticeKind.odd => Icons.find_in_page_outlined,
+            PracticeKind.mirror => Icons.flip,
+            PracticeKind.clerical => Icons.fact_check_outlined,
+          },
+          color: _accent(context, kind),
+          size: small ? 19 : 24,
+        ),
+      ),
+    );
+  }
+}
+
+class _TrainingTile extends StatelessWidget {
   const _TrainingTile({
+    required this.order,
     required this.kind,
     required this.compact,
     required this.horizontal,
     required this.onTap,
   });
   final PracticeKind kind;
+  final int order;
   final bool compact, horizontal;
   final VoidCallback onTap;
-  @override
-  State<_TrainingTile> createState() => _TrainingTileState();
-}
 
-class _TrainingTileState extends State<_TrainingTile> {
-  bool pressed = false;
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context)!;
-    final icon = Icon(
-      switch (widget.kind) {
-        PracticeKind.numbers => Icons.tag,
-        PracticeKind.arithmetic => Icons.calculate_outlined,
-        PracticeKind.letters => Icons.text_fields,
-        PracticeKind.rotation => Icons.rotate_right_rounded,
-        PracticeKind.characters => Icons.manage_search_rounded,
-        PracticeKind.rapid => Icons.calculate_outlined,
-        PracticeKind.words => Icons.menu_book_outlined,
-        PracticeKind.missing => Icons.more_horiz,
-        PracticeKind.compare => Icons.compare_arrows,
-        PracticeKind.percent => Icons.percent,
-        PracticeKind.ratio => Icons.balance,
-        PracticeKind.fraction => Icons.pie_chart_outline,
-        PracticeKind.intruder => Icons.filter_alt_outlined,
-        PracticeKind.syllogism => Icons.account_tree_outlined,
-        PracticeKind.deduction => Icons.sort,
-        PracticeKind.shapes => Icons.category_outlined,
-        PracticeKind.analogy => Icons.transform,
-        PracticeKind.odd => Icons.find_in_page_outlined,
-        PracticeKind.mirror => Icons.flip,
-        PracticeKind.clerical => Icons.fact_check_outlined,
-      },
-      color: _accent(context, widget.kind),
-      size: 29,
-    );
+    final icon = _SubjectIcon(kind);
     final label = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 5,
       children: [
-        Text(practiceTitle(s, widget.kind), style: _title(context, 17)),
-        if (!widget.compact)
-          Text(_description(s, widget.kind), style: _body(context, 13)),
+        Text(practiceTitle(s, kind), style: _title(context, 17)),
+        if (!compact)
+          Text(
+            _description(s, kind),
+            style: _body(
+              context,
+              13,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
       ],
     );
     final arrow = Icon(
@@ -637,21 +643,14 @@ class _TrainingTileState extends State<_TrainingTile> {
       color: Theme.of(context).colorScheme.onSurfaceVariant,
       size: 15,
     );
-    return AnimatedScale(
-      scale: pressed ? .975 : 1,
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 120),
-      child: HireDrillGlass(
-        radius: 21,
+    final tile = Tactile(
+      HireDrillGlass(
+        radius: 22,
         child: InkWell(
-          onHighlightChanged: (value) => setState(() => pressed = value),
-          onTap: () {
-            widget.onTap();
-          },
+          onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: widget.horizontal
+            child: horizontal
                 ? Row(
                     spacing: 12,
                     children: [
@@ -675,6 +674,7 @@ class _TrainingTileState extends State<_TrainingTile> {
         ),
       ),
     );
+    return order < 4 ? Rise(order: order, child: tile) : tile;
   }
 }
 
@@ -714,9 +714,11 @@ class _StreakState extends State<_Streak> {
           future: days,
           builder: (context, state) {
             if (state.hasError)
-              return TextButton(
-                onPressed: () => setState(() => days = _readDays()),
-                child: Text(s.retry),
+              return Tactile(
+                TextButton(
+                  onPressed: () => setState(() => days = _readDays()),
+                  child: Text(s.retry),
+                ),
               );
             if (!state.hasData)
               return const SizedBox(
@@ -732,6 +734,7 @@ class _StreakState extends State<_Streak> {
               count++;
             }
             final locale = MaterialLocalizations.of(context);
+            final palette = Theme.of(context).colorScheme;
             Widget day(int n) {
               final date = ago(n);
               final done = dates.contains(date);
@@ -756,18 +759,20 @@ class _StreakState extends State<_Streak> {
                           ),
                         ),
                         Container(
-                          width: 29,
-                          height: 29,
+                          width: 32,
+                          height: 32,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: done
                                 ? Theme.of(context).colorScheme.primary
-                                : const Color(0x10ffffff),
+                                : n == 0
+                                ? palette.primary.withValues(alpha: .14)
+                                : palette.onSurface.withValues(alpha: .055),
                             border: Border.all(
                               color: n == 0
                                   ? Theme.of(context).colorScheme.primary
-                                  : const Color(0x18ffffff),
+                                  : palette.onSurface.withValues(alpha: .09),
                             ),
                           ),
                           child: done
@@ -802,37 +807,55 @@ class _StreakState extends State<_Streak> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.local_fire_department_rounded,
-                      color: Color(0xffef4444),
-                      size: 23,
-                    ),
-                    const SizedBox(width: 7),
                     Expanded(
-                      child: Text(
-                        s.homeStreak,
-                        style: _body(
-                          context,
-                          14,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          bold: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 4,
+                        children: [
+                          Text(
+                            s.homeStreak,
+                            style: _body(
+                              context,
+                              14,
+                              bold: true,
+                              color: palette.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(s.homeDays(count), style: _title(context, 34)),
+                        ],
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(0x1fff873e),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 32,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xffff9955)
+                              : const Color(0xffb5440b),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 16,
-                  children: [
-                    Text(s.homeDays(count), style: _title(context, 34)),
-                    Text(s.homeWeek, style: _body(context, 12)),
-                  ],
+                const SizedBox(height: 16),
+                Text(
+                  s.homeWeek,
+                  style: _body(
+                    context,
+                    12,
+                    bold: true,
+                    color: palette.onSurfaceVariant,
+                  ),
                 ),
-                const SizedBox(height: 15),
+                const SizedBox(height: 10),
                 Row(children: [for (int n = 6; n >= 0; n--) day(n)]),
               ],
             );
@@ -843,7 +866,7 @@ class _StreakState extends State<_Streak> {
   }
 }
 
-Future<void> _showSupport(BuildContext context) => showDialog<void>(
+Future<void> _showSupport(BuildContext context) => glassDialog<void>(
   context: context,
   builder: (context) => AlertDialog(
     title: const Text('Dukung HireDrill'),
@@ -851,26 +874,30 @@ Future<void> _showSupport(BuildContext context) => showDialog<void>(
       'Kalau HireDrill membantu latihanmu, kamu bisa mendukung pengembangan soal baru lewat Trakteer. Semua latihan tetap gratis.',
     ),
     actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Tutup'),
+      Tactile(
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Tutup'),
+        ),
       ),
-      FilledButton.icon(
-        icon: const Icon(Icons.open_in_new_rounded),
-        label: const Text('Buka Trakteer'),
-        onPressed: () async {
-          final opened = await launchUrl(
-            Uri.parse('https://trakteer.id/haradoni/support'),
-            webOnlyWindowName: '_blank',
-          );
-          if (context.mounted && !opened) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Trakteer belum bisa dibuka. Coba lagi.'),
-              ),
+      Tactile(
+        FilledButton.icon(
+          icon: const Icon(Icons.open_in_new_rounded),
+          label: const Text('Buka Trakteer'),
+          onPressed: () async {
+            final opened = await launchUrl(
+              Uri.parse('https://trakteer.id/haradoni/support'),
+              webOnlyWindowName: '_blank',
             );
-          }
-        },
+            if (context.mounted && !opened) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Trakteer belum bisa dibuka. Coba lagi.'),
+                ),
+              );
+            }
+          },
+        ),
       ),
     ],
   ),

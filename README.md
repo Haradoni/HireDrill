@@ -1,18 +1,16 @@
-# HireDrill
+<img src="assets/branding/readme-banner.png" alt="HireDrill" width="100%" />
 
 **Bahasa Indonesia** · [English](README.en.md)
 
-<img src="assets/branding/icon.png" alt="Ikon HireDrill" width="96" />
-
 HireDrill adalah aplikasi Android gratis dan bersumber terbuka untuk latihan psikotes kerja. Ada 20 jenis latihan berbahasa Indonesia. Kamu bisa meninjau jawaban dan melihat perkembangan latihanmu.
-
-Dukung proyek ini lewat [![Trakteer](https://img.shields.io/badge/Trakteer-D32F2F?style=for-the-badge)](https://trakteer.id/haradoni/support)
-
-## Unduh untuk Android
 
 [![Unduh HireDrill untuk Android](https://img.shields.io/badge/Unduh_HireDrill_untuk_Android-1865D8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Haradoni/HireDrill/releases/latest/download/HireDrill-Android.apk)
 
 Butuh Android 7.0 atau lebih baru. Buka file APK di HP dan ikuti petunjuk pemasangan. Versi rilis GitHub bisa dipakai offline sebagai tamu. [Catatan rilis](https://github.com/Haradoni/HireDrill/releases)
+
+**Dukung proyek ini**
+
+[![Trakteer](assets/branding/trakteer.svg)](https://trakteer.id/haradoni/support)
 
 [![Pemeriksaan CI](https://github.com/Haradoni/HireDrill/actions/workflows/checks.yml/badge.svg)](https://github.com/Haradoni/HireDrill/actions/workflows/checks.yml)
 [![Lisensi Apache-2.0](https://img.shields.io/badge/lisensi-Apache--2.0-blue)](LICENSE)

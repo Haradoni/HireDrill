@@ -1,20 +1,16 @@
-# HireDrill
+<img src="assets/branding/readme-banner.png" alt="HireDrill" width="100%" />
 
 [Bahasa Indonesia](README.md) · **English**
 
-<div align="center">
-  <img src="assets/branding/readme-banner.png" alt="HireDrill — Offline practice for recruitment tests" width="100%" />
-</div>
-
 HireDrill is a free, open-source Android app for practicing employment aptitude tests. It offers 20 types of exercises in Indonesian, with answer review and progress tracking.
-
-Kindly support this project on [![Trakteer](https://img.shields.io/badge/Trakteer-D32F2F?style=for-the-badge)](https://trakteer.id/haradoni/support)
-
-## Download for Android
 
 [![Download HireDrill for Android](https://img.shields.io/badge/Download_HireDrill_for_Android-1865D8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Haradoni/HireDrill/releases/latest/download/HireDrill-Android.apk)
 
 Requires Android 7.0 or later. Open the APK on your phone and follow the installation prompts. The GitHub release supports offline practice as a guest. [Release notes](https://github.com/Haradoni/HireDrill/releases)
+
+**Kindly support this project**
+
+[![Trakteer](assets/branding/trakteer.svg)](https://trakteer.id/haradoni/support)
 
 [![Checks](https://github.com/Haradoni/HireDrill/actions/workflows/checks.yml/badge.svg)](https://github.com/Haradoni/HireDrill/actions/workflows/checks.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="40" viewBox="0 0 156 40">
+  <title>Trakteer</title>
+  <rect width="156" height="40" rx="9" fill="#d71943"/>
+  <path fill="white" d="M26 30C23 27 15 22 15 16a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 6-8 11-11 14Z"/>
+  <text x="49" y="26" fill="white" font-family="Arial,sans-serif" font-size="16" font-weight="bold" letter-spacing="1">TRAKTEER</text>
+</svg>

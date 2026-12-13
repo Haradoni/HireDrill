@@ -8,9 +8,11 @@
 
 HireDrill is a free, open-source Android app for practicing employment aptitude tests. It offers 20 types of exercises in Indonesian, with answer review and progress tracking.
 
+Kindly support this project on [![Trakteer](https://img.shields.io/badge/Trakteer-D32F2F?style=for-the-badge)](https://trakteer.id/haradoni/support)
+
 ## Download for Android
 
-**[Download HireDrill for Android](https://github.com/Haradoni/HireDrill/releases/latest/download/HireDrill-Android.apk)**
+[![Download HireDrill for Android](https://img.shields.io/badge/Download_HireDrill_for_Android-1865D8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Haradoni/HireDrill/releases/latest/download/HireDrill-Android.apk)
 
 Requires Android 7.0 or later. Open the APK on your phone and follow the installation prompts. The GitHub release supports offline practice as a guest. [Release notes](https://github.com/Haradoni/HireDrill/releases)
 
@@ -71,6 +73,6 @@ Before releasing a build with sync, test an offline completion on Android and ve
 
 - [Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN.md) · [Roadmap](ROADMAP.md) · [Release guide](docs/RELEASE.md)
 - [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security reporting](SECURITY.md)
-- [Report an issue](https://github.com/Haradoni/HireDrill/issues) · [Support on Trakteer](https://trakteer.id/haradoni/support)
+- [Report an issue](https://github.com/Haradoni/HireDrill/issues)
 
 HireDrill is maintained by [Haradoni](https://github.com/Haradoni) and licensed under [Apache-2.0](LICENSE). It uses [Flutter](https://flutter.dev/), [Dart](https://dart.dev/), [SQLite](https://sqlite.org/), and [Supabase](https://supabase.com/). Third-party assets and dependencies retain their licenses, including [Inter](assets/fonts/inter-OFL.txt) and [Plus Jakarta Sans](assets/fonts/plusjakartasans-OFL.txt).
